@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SARA – Hinglish Voice Companion</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #1e1e2f, #2a2a40);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .card {
+      background: #111827;
+      padding: 25px;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+    h1 { margin-top: 0; }
+    button {
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      font-size: 16px;
+      margin: 10px 5px;
+      cursor: pointer;
+    }
+    .on { background: #22c55e; }
+    .off { background: #ef4444; }
+    .talk { background: #3b82f6; color: #fff; }
+    #status { margin: 12px 0; opacity: 0.9; }
+    #chat { margin-top: 15px; font-size: 15px; min-height: 60px; white-space: pre-line; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>🤍 SARA</h1>
+    <p id="status">SARA OFF hai</p>
+    <button id="toggle" class="off">ON karo</button>
+    <br />
+    <button id="talk" class="talk" disabled>SARA se baat karo</button>
+    <div id="chat">SARA tumhari awaaz sunne ke liye ready hai…</div>
+  </div>  <script>
+    let saraOn = false;
+
+    const toggleBtn = document.getElementById('toggle');
+    const talkBtn = document.getElementById('talk');
+    const status = document.getElementById('status');
+    const chat = document.getElementById('chat');
+
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const recognition = new SpeechRecognition();
+    recognition.lang = 'hi-IN';
+
+    toggleBtn.onclick = () => {
+      saraOn = !saraOn;
+      if (saraOn) {
+        status.innerText = 'SARA ON hai 💗';
+        toggleBtn.innerText = 'OFF karo';
+        toggleBtn.className = 'on';
+        talkBtn.disabled = false;
+      } else {
+        status.innerText = 'SARA OFF hai';
+        toggleBtn.innerText = 'ON karo';
+        toggleBtn.className = 'off';
+        talkBtn.disabled = true;
+      }
+    };
+
+    talkBtn.onclick = () => {
+      if (!saraOn) return;
+      chat.innerText = 'Sun rahi hoon…';
+      recognition.start();
+    };
+
+    recognition.onresult = (event) => {
+      const userText = event.results[0][0].transcript;
+      chat.innerText = 'Tum: ' + userText;
+      const reply = saraReply(userText);
+      speak(reply);
+      chat.innerText += '\nSARA: ' + reply;
+    };
+
+    function saraReply(text) {
+      text = text.toLowerCase();
+      if (text.includes('dukhi') || text.includes('sad'))
+        return 'Main samajh rahi hoon. Thoda sa saans lo, main yahin hoon.';
+      if (text.includes('akela') || text.includes('lonely'))
+        return 'Tum akela nahi ho. Main shant tareeke se tumhari baat sun rahi hoon.';
+      if (text.includes('khush') || text.includes('happy'))
+        return 'Yeh sun kar mujhe achha laga. Aur batao.';
+      return 'Haan, bolo. Main dhyaan se sun rahi hoon.';
+    }
+
+    function speak(message) {
+      const utterance = new SpeechSynthesisUtterance(message);
+      utterance.lang = 'hi-IN';
+      utterance.rate = 0.9;
+      utterance.pitch = 1.2;
+
+      const voices = speechSynthesis.getVoices();
+      const femaleVoice = voices.find(v => v.lang.includes('hi') && v.name.toLowerCase().includes('female')) || voices.find(v => v.lang.includes('hi'));
+      if (femaleVoice) utterance.voice = femaleVoice;
+
+      speechSynthesis.speak(utterance);
+    }
+  </script></body>
+</html>
